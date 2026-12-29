@@ -5,7 +5,7 @@ private HashTable<string, HashTable<string, Variant>> goa_account (string id, st
     var properties = new HashTable<string, Variant> (str_hash, str_equal);
     properties.insert ("Id", new Variant.string (id));
     properties.insert ("ProviderType", new Variant.string (type));
-    properties.insert ("ProviderName", new Variant.string (type == "google" ? "Google" : "Oculus Desktop"));
+    properties.insert ("ProviderName", new Variant.string (type == "google" ? "Google" : "Orbylis Desktop"));
     properties.insert ("Identity", new Variant.string (identity));
     properties.insert ("PresentationIdentity", new Variant.string (identity));
 
@@ -26,7 +26,7 @@ public class FakeObjectManager : Object {
         );
         objects.insert (
             new ObjectPath ("/org/gnome/OnlineAccounts/Accounts/account_2"),
-            goa_account ("account_2", "oculus", "kim@oculus.test")
+            goa_account ("account_2", "orbylis", "kim@orbylis.test")
         );
         return objects;
     }
@@ -87,7 +87,7 @@ public class FakeCollection : Object {
 }
 
 private FakeAccount account;
-private FakeAccount oculus_account;
+private FakeAccount orbylis_account;
 private FakeObjectManager object_manager;
 private Gtk.Window window;
 private MainContext server_context;
@@ -148,7 +148,7 @@ private Gtk.Window wait_for_window (Type type) {
 }
 
 private void test_plug () {
-    assert_cmpstr (plug.code_name, CompareOperator.EQ, "com.oculusdesktop.settings.onlineaccounts");
+    assert_cmpstr (plug.code_name, CompareOperator.EQ, "org.orbylis.settings.onlineaccounts");
     assert_true (plug.supported_settings.has_key ("accounts/online"));
     assert_true (plug.get_widget () == plug.get_widget ());
 
@@ -183,7 +183,7 @@ private void test_add_menu () {
     for (var i = 0; i < items.length; i++) {
         names += ((OnlineAccounts.AccountMenuItem) items[i]).primary_label + " ";
     }
-    assert_cmpstr (names, CompareOperator.EQ, "Oculus Desktop Google Microsoft CalDAV IMAP ");
+    assert_cmpstr (names, CompareOperator.EQ, "Orbylis Desktop Google Microsoft CalDAV IMAP ");
 
     ((Gtk.Button) items[3]).clicked ();
     var caldav = wait_for_window (typeof (OnlineAccounts.CaldavDialog));
@@ -335,13 +335,13 @@ private void test_edit_caldav () {
     dialog.destroy ();
 }
 
-/* An Oculus Desktop account has no source, so it is listed from Online Accounts itself */
-private void test_oculus () {
-    wait_for (() => row ("kim@oculus.test") != null);
-    assert_cmpstr (row_icon ("kim@oculus.test"), CompareOperator.EQ, "onlineaccounts-oculus");
+/* An Orbylis Desktop account has no source, so it is listed from Online Accounts itself */
+private void test_orbylis () {
+    wait_for (() => row ("kim@orbylis.test") != null);
+    assert_cmpstr (row_icon ("kim@orbylis.test"), CompareOperator.EQ, "onlineaccounts-orbylis");
 
     // Without our Online Accounts there is no such provider, and editing says so
-    row_button ("kim@oculus.test", "Edit this account").clicked ();
+    row_button ("kim@orbylis.test", "Edit this account").clicked ();
     var shown = false;
     var until = get_monotonic_time () + 3 * TimeSpan.SECOND;
     wait_for (() => {
@@ -355,17 +355,17 @@ private void test_oculus () {
         return shown || get_monotonic_time () > until;
     });
 
-    row_button ("kim@oculus.test", "Remove this account").clicked ();
+    row_button ("kim@orbylis.test", "Remove this account").clicked ();
     var dialog = (Granite.MessageDialog) wait_for_window (typeof (Granite.MessageDialog));
-    assert_cmpstr (dialog.primary_text, CompareOperator.EQ, "Remove “kim@oculus.test” from this device");
+    assert_cmpstr (dialog.primary_text, CompareOperator.EQ, "Remove “kim@orbylis.test” from this device");
     dialog.response (Gtk.ResponseType.ACCEPT);
-    wait_for (() => oculus_account.removed == 1);
+    wait_for (() => orbylis_account.removed == 1);
 
     object_manager.interfaces_removed (
         new ObjectPath ("/org/gnome/OnlineAccounts/Accounts/account_2"),
         { "org.gnome.OnlineAccounts.Account" }
     );
-    wait_for (() => row ("kim@oculus.test") == null);
+    wait_for (() => row ("kim@orbylis.test") == null);
 }
 
 private void test_remove () {
@@ -467,7 +467,7 @@ User=kim-out
 private void set_up (void* fixture) {
     account.refuse = true;
     account.removed = 0;
-    oculus_account.removed = 0;
+    orbylis_account.removed = 0;
 
     plug = new OnlineAccounts.Plug ();
     window = new Gtk.Window () { child = plug.get_widget () };
@@ -539,13 +539,13 @@ public int main (string[] args) {
     Granite.init ();
 
     account = new FakeAccount ();
-    oculus_account = new FakeAccount () { refuse = false };
+    orbylis_account = new FakeAccount () { refuse = false };
     object_manager = new FakeObjectManager ();
     try {
         var bus = Bus.get_sync (BusType.SESSION);
         bus.exit_on_close = false;
         bus.register_object ("/org/gnome/OnlineAccounts", object_manager);
-        bus.register_object ("/org/gnome/OnlineAccounts/Accounts/account_2", oculus_account);
+        bus.register_object ("/org/gnome/OnlineAccounts/Accounts/account_2", orbylis_account);
         bus.register_object ("/org/gnome/OnlineAccounts/Accounts/account_1", account);
         bus.call_sync ("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "RequestName",
             new Variant ("(su)", "org.gnome.OnlineAccounts", 0), null, DBusCallFlags.NONE, -1);
@@ -587,7 +587,7 @@ public int main (string[] args) {
     suite.add (new TestCase ("edit-mail", set_up, (fixture) => test_edit_mail (), tear_down));
     suite.add (new TestCase ("save-mail", set_up, (fixture) => test_save_mail (), tear_down));
     suite.add (new TestCase ("edit-caldav", set_up, (fixture) => test_edit_caldav (), tear_down));
-    suite.add (new TestCase ("oculus", set_up, (fixture) => test_oculus (), tear_down));
+    suite.add (new TestCase ("orbylis", set_up, (fixture) => test_orbylis (), tear_down));
     suite.add (new TestCase ("remove", set_up, (fixture) => test_remove (), tear_down));
     TestSuite.get_root ().add_suite ((owned) suite);
     var result = Test.run ();

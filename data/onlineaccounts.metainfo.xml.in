@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="addon">
-  <id>com.oculusdesktop.settings.onlineaccounts</id>
-  <extends>com.oculusdesktop.settings</extends>
-  <translation type="gettext">com.oculusdesktop.settings.onlineaccounts</translation>
+  <id>org.orbylis.settings.onlineaccounts</id>
+  <extends>org.orbylis.settings</extends>
+  <translation type="gettext">org.orbylis.settings.onlineaccounts</translation>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-2.0+</project_license>
 
-  <icon type="stock">com.oculusdesktop.settings.onlineaccounts</icon>
+  <icon type="stock">org.orbylis.settings.onlineaccounts</icon>
   <name>Online Accounts Settings</name>
   <summary>Manage online accounts and connected applications</summary>
   <description>
@@ -14,19 +14,19 @@
   </description>
 
 
-  <url type="bugtracker">https://github.com/oculus-desktop/os-image/issues</url>
-  <url type="help">https://oculusdesktop.com/help</url>
-  <url type="homepage">https://oculusdesktop.com/</url>
+  <url type="bugtracker">https://github.com/orbylis/issues/issues</url>
+  <url type="help">https://orbylis.org/help</url>
+  <url type="homepage">https://orbylis.org/</url>
 
-  <developer id="com.oculusdesktop">
-    <name>Oculus Desktop Project</name>
+  <developer id="org.orbylis">
+    <name>Orbylis Desktop Project</name>
   </developer>
-  <project_group>Oculus Desktop</project_group>
+  <project_group>Orbylis Desktop</project_group>
 
   <releases>
     <release version="27.0" date="2026-12-05" urgency="medium">
       <description>
-        <p>Part of Oculus Desktop 27.0.</p>
+        <p>Part of Orbylis Desktop 27.0.</p>
       </description>
     </release>
     <release version="8.0.2" date="2025-05-27" urgency="medium">

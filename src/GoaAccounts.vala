@@ -1,12 +1,12 @@
 /*
- * Oculus Desktop: Google, Microsoft and other OAuth accounts through GNOME Online Accounts (GOA).
+ * Orbylis Desktop: Google, Microsoft and other OAuth accounts through GNOME Online Accounts (GOA).
  * GOA owns the credentials and the sign-in dialog (parented on the Switchboard window); the accounts
  * show up here as evolution-data-server sources through EDS' GOA module, like CalDAV and IMAP ones.
  */
 public class OnlineAccounts.GoaAccounts : Object {
     public const string GOOGLE = "google";
     public const string MICROSOFT = "ms_graph";
-    public const string OCULUS = "oculus";
+    public const string ORBYLIS = "orbylis";
 
     private static GoaAccounts? instance;
     private Goa.Client? client;

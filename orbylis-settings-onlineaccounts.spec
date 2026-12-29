@@ -1,10 +1,10 @@
 
-Name:           oculus-settings-onlineaccounts
+Name:           orbylis-settings-onlineaccounts
 Version:        27.0
 Release:        %autorelease -b 11
 Summary:        Online accounts settings page
 License:        GPL-3.0-or-later
-URL:            https://github.com/oculus-desktop/oculus-settings-onlineaccounts
+URL:            https://github.com/orbylis/orbylis-settings-onlineaccounts
 # This spec lives in the source repository; the archive is "git archive" of the released commit
 Source0:        %{name}-%{version}.tar.gz
 
@@ -39,7 +39,7 @@ files.
 
 It originated at elementary OS
 (https://github.com/elementary/settings-onlineaccounts) and is now maintained
-by Oculus Desktop.
+by Orbylis Desktop.
 
 %prep
 %autosetup
@@ -50,7 +50,7 @@ by Oculus Desktop.
 
 %install
 %meson_install
-%find_lang com.oculusdesktop.settings.onlineaccounts
+%find_lang org.orbylis.settings.onlineaccounts
 
 %check
 # as the repositories' CI runs them: a virtual X display, no accessibility bus, software rendering
@@ -58,18 +58,18 @@ export LANG=C.UTF-8 NO_AT_BRIDGE=1 GTK_A11Y=none GSK_RENDERER=cairo GSETTINGS_BA
 export XDG_RUNTIME_DIR="$(mktemp -d)"
 xvfb-run -a -s '-screen 0 1280x800x24' dbus-run-session -- meson test -C %{_vpath_builddir} --print-errorlogs --timeout-multiplier 3
 
-%files -f com.oculusdesktop.settings.onlineaccounts.lang
+%files -f org.orbylis.settings.onlineaccounts.lang
 %license LICENSE
 %{_libdir}/switchboard-3/
-%{_datadir}/icons/hicolor/128x128/apps/com.oculusdesktop.settings.onlineaccounts.svg
-%{_datadir}/icons/hicolor/128x128@2/apps/com.oculusdesktop.settings.onlineaccounts.svg
-%{_datadir}/icons/hicolor/32x32/apps/com.oculusdesktop.settings.onlineaccounts.svg
-%{_datadir}/icons/hicolor/32x32@2/apps/com.oculusdesktop.settings.onlineaccounts.svg
-%{_datadir}/icons/hicolor/48x48/apps/com.oculusdesktop.settings.onlineaccounts.svg
-%{_datadir}/icons/hicolor/48x48@2/apps/com.oculusdesktop.settings.onlineaccounts.svg
-%{_datadir}/icons/hicolor/64x64/apps/com.oculusdesktop.settings.onlineaccounts.svg
-%{_datadir}/icons/hicolor/64x64@2/apps/com.oculusdesktop.settings.onlineaccounts.svg
-%{_metainfodir}/com.oculusdesktop.settings.onlineaccounts.metainfo.xml
+%{_datadir}/icons/hicolor/128x128/apps/org.orbylis.settings.onlineaccounts.svg
+%{_datadir}/icons/hicolor/128x128@2/apps/org.orbylis.settings.onlineaccounts.svg
+%{_datadir}/icons/hicolor/32x32/apps/org.orbylis.settings.onlineaccounts.svg
+%{_datadir}/icons/hicolor/32x32@2/apps/org.orbylis.settings.onlineaccounts.svg
+%{_datadir}/icons/hicolor/48x48/apps/org.orbylis.settings.onlineaccounts.svg
+%{_datadir}/icons/hicolor/48x48@2/apps/org.orbylis.settings.onlineaccounts.svg
+%{_datadir}/icons/hicolor/64x64/apps/org.orbylis.settings.onlineaccounts.svg
+%{_datadir}/icons/hicolor/64x64@2/apps/org.orbylis.settings.onlineaccounts.svg
+%{_metainfodir}/org.orbylis.settings.onlineaccounts.metainfo.xml
 
 %changelog
 %autochangelog

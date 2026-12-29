@@ -4,7 +4,7 @@ project(
     version: '27.0'
 )
 
-gettext_name = 'com.oculusdesktop.settings.' + meson.project_name()
+gettext_name = 'org.orbylis.settings.' + meson.project_name()
 gnome = import('gnome')
 i18n = import('i18n')
 

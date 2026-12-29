@@ -23,7 +23,7 @@ public class OnlineAccounts.MainView : Switchboard.SettingsPage {
 
     public MainView () {
         Object (
-            icon: new ThemedIcon ("com.oculusdesktop.settings.onlineaccounts"),
+            icon: new ThemedIcon ("org.orbylis.settings.onlineaccounts"),
             title: _("Online Accounts"),
             description: _("Connect accounts so apps can use their mail, calendars, tasks and contacts.")
         );
@@ -49,9 +49,9 @@ public class OnlineAccounts.MainView : Switchboard.SettingsPage {
             child = listbox
         };
 
-        var oculus_menuitem = new AccountMenuItem (
-            "onlineaccounts-oculus",
-            _("Oculus Desktop"),
+        var orbylis_menuitem = new AccountMenuItem (
+            "onlineaccounts-orbylis",
+            _("Orbylis Desktop"),
             _("Sign in to apps with your account")
         );
 
@@ -83,7 +83,7 @@ public class OnlineAccounts.MainView : Switchboard.SettingsPage {
             margin_top = 3,
             margin_bottom = 3
         };
-        add_acount_box.append (oculus_menuitem);
+        add_acount_box.append (orbylis_menuitem);
         add_acount_box.append (google_menuitem);
         add_acount_box.append (microsoft_menuitem);
         add_acount_box.append (caldav_menuitem);
@@ -120,9 +120,9 @@ public class OnlineAccounts.MainView : Switchboard.SettingsPage {
 
         child = frame;
 
-        oculus_menuitem.clicked.connect (() => {
+        orbylis_menuitem.clicked.connect (() => {
             add_account_popover.popdown ();
-            add_goa_account.begin (GoaAccounts.OCULUS);
+            add_goa_account.begin (GoaAccounts.ORBYLIS);
         });
 
         google_menuitem.clicked.connect (() => {
@@ -175,11 +175,11 @@ public class OnlineAccounts.MainView : Switchboard.SettingsPage {
         error_dialog.present ();
     }
 
-    private Gtk.Widget create_oculus_row (Goa.Object object) {
+    private Gtk.Widget create_orbylis_row (Goa.Object object) {
         var account = object.account;
         var name = account.presentation_identity;
 
-        var image = new Gtk.Image.from_icon_name ("onlineaccounts-oculus") {
+        var image = new Gtk.Image.from_icon_name ("onlineaccounts-orbylis") {
             use_fallback = true
         };
         image.add_css_class (Granite.STYLE_CLASS_LARGE_ICONS);
@@ -217,18 +217,18 @@ public class OnlineAccounts.MainView : Switchboard.SettingsPage {
                 try {
                     GoaAccounts.get_default ().show_object.end (res);
                 } catch (Error e) {
-                    show_error (_("Edit account failed"), _("There was an unexpected error while reading the configuration of '%s'.").printf (name), "onlineaccounts-oculus", e.message);
+                    show_error (_("Edit account failed"), _("There was an unexpected error while reading the configuration of '%s'.").printf (name), "onlineaccounts-orbylis", e.message);
                 }
             });
         });
 
         remove_button.clicked.connect (() => {
-            confirm_removal (name, "onlineaccounts-oculus", () => {
+            confirm_removal (name, "onlineaccounts-orbylis", () => {
                 account.call_remove.begin (null, (obj, res) => {
                     try {
                         account.call_remove.end (res);
                     } catch (Error e) {
-                        show_error (_("Remove account failed"), _("There was an unexpected error while removing “%s”.").printf (name), "onlineaccounts-oculus", e.message);
+                        show_error (_("Remove account failed"), _("There was an unexpected error while removing “%s”.").printf (name), "onlineaccounts-orbylis", e.message);
                     }
                 });
             });
@@ -265,12 +265,12 @@ public class OnlineAccounts.MainView : Switchboard.SettingsPage {
 
     private Gtk.Widget create_account_row (GLib.Object object) {
         if (object is Goa.Object) {
-            return create_oculus_row ((Goa.Object) object);
+            return create_orbylis_row ((Goa.Object) object);
         }
 
         var e_source = (E.Source) object;
 
-        var icon_name = "com.oculusdesktop.settings.onlineaccounts";
+        var icon_name = "org.orbylis.settings.onlineaccounts";
         if (e_source.has_extension (E.SOURCE_EXTENSION_TASK_LIST)) {
             icon_name = "onlineaccounts-tasks";
         } else if (e_source.has_extension (E.SOURCE_EXTENSION_CALENDAR)) {

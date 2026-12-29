@@ -33,7 +33,7 @@ public class OnlineAccounts.AccountsModel : Object {
         init_goa.begin ();
     }
 
-    /* An Oculus Desktop account has no mail or calendar, so there is no source for it: it comes straight from
+    /* An Orbylis Desktop account has no mail or calendar, so there is no source for it: it comes straight from
      * GNOME Online Accounts */
     private async void init_goa () {
         try {
@@ -53,7 +53,7 @@ public class OnlineAccounts.AccountsModel : Object {
 
     private void add_goa_object (Goa.Object object) {
         uint position;
-        if (object.account == null || object.account.provider_type != GoaAccounts.OCULUS
+        if (object.account == null || object.account.provider_type != GoaAccounts.ORBYLIS
             || accounts_liststore.find (object, out position)) {
             return;
         }

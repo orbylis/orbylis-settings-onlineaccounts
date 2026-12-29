@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gresources>
-  <gresource prefix="/com/oculusdesktop/settings/onlineaccounts">
+  <gresource prefix="/org/orbylis/settings/onlineaccounts">
     <file compressed="true">plug.css</file>
   </gresource>
-  <gresource prefix="/com/oculusdesktop/settings/icons">
+  <gresource prefix="/org/orbylis/settings/icons">
     <file alias="32x32/categories/onlineaccounts.svg" compressed="true" preprocess="xml-stripblanks">icons/32.svg</file>
     <file alias="32x32@2/categories/onlineaccounts.svg" compressed="true" preprocess="xml-stripblanks">icons/32.svg</file>
     <file alias="48x48/categories/onlineaccounts.svg" compressed="true" preprocess="xml-stripblanks">icons/48.svg</file>
@@ -21,10 +21,10 @@
     <file alias="48x48/categories/onlineaccounts-microsoft.svg" compressed="true" preprocess="xml-stripblanks">icons/48/microsoft.svg</file>
     <file alias="48x48@2/categories/onlineaccounts-microsoft.svg" compressed="true" preprocess="xml-stripblanks">icons/48/microsoft.svg</file>
 
-    <file alias="32x32/categories/onlineaccounts-oculus.svg" compressed="true" preprocess="xml-stripblanks">icons/32/oculus.svg</file>
-    <file alias="32x32@2/categories/onlineaccounts-oculus.svg" compressed="true" preprocess="xml-stripblanks">icons/32/oculus.svg</file>
-    <file alias="48x48/categories/onlineaccounts-oculus.svg" compressed="true" preprocess="xml-stripblanks">icons/48/oculus.svg</file>
-    <file alias="48x48@2/categories/onlineaccounts-oculus.svg" compressed="true" preprocess="xml-stripblanks">icons/48/oculus.svg</file>
+    <file alias="32x32/categories/onlineaccounts-orbylis.svg" compressed="true" preprocess="xml-stripblanks">icons/32/orbylis.svg</file>
+    <file alias="32x32@2/categories/onlineaccounts-orbylis.svg" compressed="true" preprocess="xml-stripblanks">icons/32/orbylis.svg</file>
+    <file alias="48x48/categories/onlineaccounts-orbylis.svg" compressed="true" preprocess="xml-stripblanks">icons/48/orbylis.svg</file>
+    <file alias="48x48@2/categories/onlineaccounts-orbylis.svg" compressed="true" preprocess="xml-stripblanks">icons/48/orbylis.svg</file>
 
     <file alias="32x32/categories/onlineaccounts-mail.svg" compressed="true" preprocess="xml-stripblanks">icons/32/mail.svg</file>
     <file alias="32x32@2/categories/onlineaccounts-mail.svg" compressed="true" preprocess="xml-stripblanks">icons/32/mail.svg</file>

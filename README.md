@@ -22,7 +22,7 @@ Run `meson` to configure the build environment and then `ninja` to build
     cd build
     ninja
 
-To install, use `ninja install`, then execute with `com.oculusdesktop.settings`
+To install, use `ninja install`, then execute with `org.orbylis.settings`
 
     ninja install
-    com.oculusdesktop.settings
+    org.orbylis.settings

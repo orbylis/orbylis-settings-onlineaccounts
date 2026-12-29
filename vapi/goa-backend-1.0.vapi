@@ -1,4 +1,4 @@
-/* Oculus Desktop: minimal binding for the part of libgoa-backend-1.0 used by the plug. The library ships no GIR. */
+/* Orbylis Desktop: minimal binding for the part of libgoa-backend-1.0 used by the plug. The library ships no GIR. */
 [CCode (cheader_filename = "goabackend/goabackend.h")]
 namespace Goa {
     [CCode (type_id = "goa_provider_get_type ()")]

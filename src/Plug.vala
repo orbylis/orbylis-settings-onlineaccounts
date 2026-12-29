@@ -26,10 +26,10 @@ public class OnlineAccounts.Plug : Switchboard.Plug {
         settings.set ("accounts/online", null);
         Object (
             category: Category.NETWORK,
-            code_name: "com.oculusdesktop.settings.onlineaccounts",
+            code_name: "org.orbylis.settings.onlineaccounts",
             display_name: _("Online Accounts"),
             description: _("Manage online accounts and connected applications"),
-            icon: "com.oculusdesktop.settings.onlineaccounts",
+            icon: "org.orbylis.settings.onlineaccounts",
             supported_settings: settings
         );
     }
@@ -37,7 +37,7 @@ public class OnlineAccounts.Plug : Switchboard.Plug {
     public override Gtk.Widget get_widget () {
         if (box == null) {
             var provider = new Gtk.CssProvider ();
-            provider.load_from_resource ("/com/oculusdesktop/settings/onlineaccounts/plug.css");
+            provider.load_from_resource ("/org/orbylis/settings/onlineaccounts/plug.css");
             Gtk.StyleContext.add_provider_for_display (
                 Gdk.Display.get_default (),
                 provider,
