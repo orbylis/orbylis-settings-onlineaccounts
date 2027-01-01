@@ -160,6 +160,20 @@ public class OnlineAccounts.MainView : Switchboard.SettingsPage {
         }
     }
 
+    private async void show_permissions (E.Source e_source) {
+        try {
+            var object = yield GoaAccounts.get_default ().lookup (e_source);
+            if (object != null) {
+                var dialog = new PermissionsDialog (object) {
+                    transient_for = (Gtk.Window) get_root ()
+                };
+                dialog.present ();
+            }
+        } catch (Error e) {
+            warning ("Could not look up GOA account: %s", e.message);
+        }
+    }
+
     private void show_error (string title, string description, string icon_name, string details) {
         var error_dialog = new Granite.MessageDialog (
             title,
@@ -294,12 +308,22 @@ public class OnlineAccounts.MainView : Switchboard.SettingsPage {
             use_fallback = true
         };
 
+        var permissions_button = new Gtk.Button.from_icon_name ("security-high-symbolic") {
+            tooltip_text = _("What apps can use"),
+            visible = false
+        };
+        permissions_button.add_css_class ("flat");
+        permissions_button.clicked.connect (() => {
+            show_permissions.begin (e_source);
+        });
+
         if (is_goa) {
             // Pick the provider icon (Google, Microsoft…) rather than the generic EDS backend name
             GoaAccounts.get_default ().get_provider_type.begin (e_source, (obj, res) => {
                 var provider_type = GoaAccounts.get_default ().get_provider_type.end (res);
                 if (provider_type == GoaAccounts.GOOGLE) {
                     image.icon_name = "onlineaccounts-google";
+                    permissions_button.visible = true;
                 } else if (provider_type == GoaAccounts.MICROSOFT || provider_type == "windows_live" || provider_type == "exchange") {
                     image.icon_name = "onlineaccounts-microsoft";
                 }
@@ -337,12 +361,13 @@ public class OnlineAccounts.MainView : Switchboard.SettingsPage {
 
         grid.attach (image, 0, 0);
         grid.attach (label, 1, 0);
+        grid.attach (permissions_button, 2, 0);
         if (edit_button != null) {
-            grid.attach (edit_button, 2, 0);
-            grid.attach (remove_button, 3, 0);
+            grid.attach (edit_button, 3, 0);
+            grid.attach (remove_button, 4, 0);
 
         } else {
-            grid.attach (remove_button, 2, 0);
+            grid.attach (remove_button, 3, 0);
         }
 
         remove_button.clicked.connect (() => {

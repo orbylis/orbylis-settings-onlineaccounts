@@ -1,10 +1,12 @@
 plug_files = files(
     'AccountsModel.vala',
     'GoaAccounts.vala',
+    'GoogleScopes.vala',
     'Dialogs/CaldavDialog.vala',
     'Dialogs/Imap/CamelSession.vala',
     'Dialogs/Imap/ImapDialog.vala',
     'Dialogs/Imap/ImapLoginPage.vala',
+    'Dialogs/PermissionsDialog.vala',
     'MainView.vala',
     'Plug.vala',
     'Widgets/AccountMenuItem.vala',

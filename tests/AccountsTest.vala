@@ -28,6 +28,14 @@ public class FakeObjectManager : Object {
             new ObjectPath ("/org/gnome/OnlineAccounts/Accounts/account_2"),
             goa_account ("account_2", "orbylis", "kim@orbylis.test")
         );
+        objects.insert (
+            new ObjectPath ("/org/gnome/OnlineAccounts/Accounts/account_3"),
+            goa_account ("account_3", "unknown", "lee@example.test")
+        );
+        objects.insert (
+            new ObjectPath ("/org/gnome/OnlineAccounts/Accounts/account_4"),
+            goa_account ("account_4", "unknown", "sam@example.test")
+        );
         return objects;
     }
 }
@@ -44,6 +52,35 @@ public class FakeAccount : Object {
             throw new IOError.FAILED ("Not today");
         }
         removed++;
+    }
+}
+
+/* What the Google account lets apps use: mail was left out, and Google Photos was allowed later */
+[DBus (name = "org.orbylis.OnlineAccounts.Scopes")]
+public class FakeScopes : Object {
+    [DBus (visible = false)]
+    public int revoked = 0;
+    [DBus (visible = false)]
+    public bool refuse = false;
+
+    public void get_scopes (out string[] granted, out string[] missing) throws Error {
+        var api = "https://www.googleapis.com/auth/";
+        var picker = api + "photospicker.mediaitems.readonly";
+        var append = api + "photoslibrary.appendonly";
+        if (revoked == 0) {
+            granted = { api + "userinfo.email", api + "calendar", api + "tasks", picker };
+            missing = { "https://mail.google.com/", append };
+        } else {
+            granted = { api + "userinfo.email", api + "calendar", api + "tasks" };
+            missing = { "https://mail.google.com/", picker, append };
+        }
+    }
+
+    public void revoke () throws Error {
+        if (refuse) {
+            throw new IOError.FAILED ("Not today");
+        }
+        revoked++;
     }
 }
 
@@ -89,6 +126,7 @@ public class FakeCollection : Object {
 private FakeAccount account;
 private FakeAccount orbylis_account;
 private FakeObjectManager object_manager;
+private FakeScopes scopes;
 private Gtk.Window window;
 private MainContext server_context;
 private GenericArray<SocketService> mail_servers;
@@ -368,6 +406,73 @@ private void test_orbylis () {
     wait_for (() => row ("kim@orbylis.test") == null);
 }
 
+private void test_permissions () {
+    wait_for (() => {
+        var shown = row ("kim@example.test") != null ? row_button ("kim@example.test", "What apps can use") : null;
+        return shown != null && shown.visible;
+    });
+    // Only Google accounts have permissions to show
+    assert_false (row_button ("Work calendar", "What apps can use").visible);
+
+    row_button ("kim@example.test", "What apps can use").clicked ();
+    var dialog = wait_for_window (typeof (OnlineAccounts.PermissionsDialog));
+    wait_for (() => find_label (dialog, "Google Photos") != null);
+    assert_nonnull (find_label (dialog, "Mail"));
+    assert_nonnull (find_label (dialog, "Not allowed"));
+    assert_nonnull (find_label (dialog, "Import photos you pick"));
+    // The account offers no Drive here, so there is no row for it
+    assert_null (find_label (dialog, "Drive files"));
+    assert_true (button (dialog, "Allow Missing…").visible);
+
+    button (dialog, "Turn Off").clicked ();
+    wait_for (() => find_label (dialog, "Off. Apps ask when you use a Google Photos feature.") != null);
+    assert_cmpint (scopes.revoked, CompareOperator.EQ, 1);
+    dialog.destroy ();
+}
+
+private OnlineAccounts.PermissionsDialog permissions_of (string account_id) {
+    Goa.Client? client = null;
+    OnlineAccounts.GoaAccounts.get_default ().get_client.begin ((obj, res) => {
+        try {
+            client = OnlineAccounts.GoaAccounts.get_default ().get_client.end (res);
+        } catch (Error e) {
+            error (e.message);
+        }
+    });
+    wait_for (() => client != null);
+    var dialog = new OnlineAccounts.PermissionsDialog (client.lookup_by_id (account_id));
+    dialog.present ();
+    return dialog;
+}
+
+private bool shows (Gtk.Widget root, string start) {
+    var labels = find_all (root, typeof (Gtk.Label));
+    for (var i = 0; i < labels.length; i++) {
+        var label = (Gtk.Label) labels[i];
+        if (label.visible && label.label.has_prefix (start)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+private void test_permission_failures () {
+    var dialog = permissions_of ("account_3");
+    wait_for (() => find_label (dialog, "Google Photos") != null);
+
+    button (dialog, "Turn Off").clicked ();
+    wait_for (() => shows (dialog, "Google Photos could not be turned off"));
+
+    // Nothing can sign this account in again
+    dialog.response (Gtk.ResponseType.APPLY);
+    wait_for (() => shows (dialog, "The account was not signed in again"));
+    dialog.response (Gtk.ResponseType.CLOSE);
+
+    dialog = permissions_of ("account_4");
+    wait_for (() => shows (dialog, "The permissions of this account cannot be read"));
+    dialog.destroy ();
+}
+
 private void test_remove () {
     row_button ("Work calendar", "Remove this account").clicked ();
     var dialog = (Granite.MessageDialog) wait_for_window (typeof (Granite.MessageDialog));
@@ -540,6 +645,7 @@ public int main (string[] args) {
 
     account = new FakeAccount ();
     orbylis_account = new FakeAccount () { refuse = false };
+    scopes = new FakeScopes ();
     object_manager = new FakeObjectManager ();
     try {
         var bus = Bus.get_sync (BusType.SESSION);
@@ -547,6 +653,8 @@ public int main (string[] args) {
         bus.register_object ("/org/gnome/OnlineAccounts", object_manager);
         bus.register_object ("/org/gnome/OnlineAccounts/Accounts/account_2", orbylis_account);
         bus.register_object ("/org/gnome/OnlineAccounts/Accounts/account_1", account);
+        bus.register_object ("/org/gnome/OnlineAccounts/Accounts/account_1", scopes);
+        bus.register_object ("/org/gnome/OnlineAccounts/Accounts/account_3", new FakeScopes () { refuse = true });
         bus.call_sync ("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "RequestName",
             new Variant ("(su)", "org.gnome.OnlineAccounts", 0), null, DBusCallFlags.NONE, -1);
     } catch (Error e) {
@@ -588,6 +696,10 @@ public int main (string[] args) {
     suite.add (new TestCase ("save-mail", set_up, (fixture) => test_save_mail (), tear_down));
     suite.add (new TestCase ("edit-caldav", set_up, (fixture) => test_edit_caldav (), tear_down));
     suite.add (new TestCase ("orbylis", set_up, (fixture) => test_orbylis (), tear_down));
+    suite.add (new TestCase ("permissions", set_up, (fixture) => test_permissions (), tear_down));
+    suite.add (new TestCase (
+        "permission-failures", set_up, (fixture) => test_permission_failures (), tear_down
+    ));
     suite.add (new TestCase ("remove", set_up, (fixture) => test_remove (), tear_down));
     TestSuite.get_root ().add_suite ((owned) suite);
     var result = Test.run ();

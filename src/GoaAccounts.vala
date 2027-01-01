@@ -46,7 +46,7 @@ public class OnlineAccounts.GoaAccounts : Object {
         }
     }
 
-    private async Goa.Object? lookup (E.Source e_source) throws Error {
+    public async Goa.Object? lookup (E.Source e_source) throws Error {
         var goa_client = yield get_client ();
         unowned var goa_extension = (E.SourceGoa) e_source.get_extension (E.SOURCE_EXTENSION_GOA);
         return goa_client.lookup_by_id (goa_extension.account_id);
@@ -89,6 +89,27 @@ public class OnlineAccounts.GoaAccounts : Object {
             yield provider.show_account (goa_client, object, parent, null);
         } catch (Error e) {
             // The user closing the account dialog is not an error
+            if (!(e is Goa.Error.DIALOG_DISMISSED)) {
+                throw e;
+            }
+        }
+    }
+
+    /* Goes through the provider's sign-in again */
+    public async void reauthorize (Goa.Object object, Gtk.Widget parent) throws Error {
+        var provider = Goa.Provider.get_for_provider_type (object.account.provider_type);
+        if (provider == null) {
+            throw new IOError.NOT_SUPPORTED (
+                "GNOME Online Accounts has no “%s” provider",
+                object.account.provider_type
+            );
+        }
+
+        var goa_client = yield get_client ();
+        try {
+            yield provider.refresh_account (goa_client, object, parent, null);
+        } catch (Error e) {
+            // The user closing the sign-in dialog is not an error
             if (!(e is Goa.Error.DIALOG_DISMISSED)) {
                 throw e;
             }
